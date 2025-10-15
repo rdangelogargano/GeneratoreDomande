@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Quiz Dinamico</title>
+    <style>
+        body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 2rem; max-width: 90%; margin: 0 auto; padding: 10px; }
+        h1 { color: #333; }
+        h2 { color: #007bff; border-bottom: 2px solid #007bff; padding-bottom: 5px; margin-top: 20px;}
+        button { padding: 10px 20px; background-color: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 20px; }
+        button:hover { background-color: #1e7e34; }
+    </style>
+</head>
+<body>
+    <form id="quiz-form">
+        <h1>Quiz</h1>
+          {% for materia_dati in dati %}
+            <h2>Materia: {{ materia_dati.materia }}</h2>
+
+            {% set materia_idx = loop.index0 %}
+            {% for domanda in materia_dati.domande %}
+              {% set domanda_idx = loop.index0 %}
+              {% set radio_name = 'q_' ~ materia_idx ~ '_' ~ domanda_idx %}
+
+              <div class="domanda-card"
+                   data-materia="{{ materia_dati.materia }}"
+                   data-domanda="{{ domanda.domanda }}"
+                   data-corretta="{{ domanda.corretta }}">  {# es: indice corretta #}
+
+                <strong class="domanda-titolo">
+                  Domanda {{ domanda_idx + 1 }}: {{ domanda.domanda }}
+                </strong>
+
+                <ul>
+                  {% for key, value in domanda.items() %}
+                    {% if key is number %}
+                      <li>
+                        <input type="radio"
+                               id="{{ radio_name }}_{{ key }}"
+                               name="{{ radio_name }}"
+                               value="{{ key }}">
+                        <label for="{{ radio_name }}_{{ key }}">{{ value }}</label>
+                      </li>
+                    {% endif %}
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endfor %}
+          {% endfor %}
+
+          <button type="submit">Invia risposte</button>
+    </form>
+</body>
+
+
+<script>
+document.getElementById('quiz-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const payload = [];
+  document.querySelectorAll('.domanda-card').forEach(card => {
+    const domanda = card.dataset.domanda;
+    const corretta = Number(card.dataset.corretta); // indice corretto
+    const materia = card.dataset.materia;
+
+    // trova il radio selezionato dentro questo blocco domanda
+    const checked = card.querySelector('input[type="radio"]:checked');
+    const selected_index = checked ? Number(checked.value) : null;
+
+    payload.push({
+      materia,
+      domanda,
+      selected_index,
+      corretta
+    });
+  });
+
+  const res = await fetch('/submit_quiz', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+
+     const html = await res.text();
+      document.open();
+      document.write(html);
+      document.close();
+});
+</script>
+</html>

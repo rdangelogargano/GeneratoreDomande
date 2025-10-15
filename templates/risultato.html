@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Risultati quiz</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 2rem; max-width: 90%; margin: 0 auto; padding: 10px; }
+
+    h1 { color: #333; }
+    .stats { font-size: 1rem; margin-bottom: 1rem; }
+    .ok { color: #065f46; background: #ecfdf5; padding: .5rem .75rem; border-radius: 8px; display: inline-block; }
+    .warn { color: #7c2d12; background: #fff7ed; padding: .5rem .75rem; border-radius: 8px; display: inline-block; }
+    ul { margin: .75rem 0 0 1rem; }
+    li { margin: .25rem 0; }
+    .muted { color: #6b7280; }
+    .back { margin-top: 1.25rem; display: inline-block; text-decoration: none; padding: .5rem .75rem; border: 1px solid #e5e7eb; border-radius: 8px; }
+  </style>
+</head>
+<body>
+
+    <h1>Risultati</h1>
+
+
+    <p class="stats">
+      Corrette: <strong>{{ numero_risposte_corrette }}</strong>
+    </p>
+
+    {% if (errate|length) == 0 %}
+      <p class="ok">Nessuna domanda sbagliata. Ottimo lavoro! 🎉</p>
+    {% else %}
+      <p class="warn">
+        Domande sbagliate ({{ errate|length }}):
+      </p>
+      <ul>
+        {% for item in errate %}
+          <li>
+            <strong>{{ item.materia }}</strong>
+            <span class="muted">—</span>
+            {{ item.domanda | e }}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    <a class="back" href="/">← Torna al quiz</a>
+
+</body>
+</html>
